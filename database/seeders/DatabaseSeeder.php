@@ -20,23 +20,64 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($categories as $cat) {
-            Category::create($cat);
+            Category::firstOrCreate(['slug' => $cat['slug']], $cat);
         }
 
-        $videoData = [
-            ['title' => 'Amazing Sunset Timelapse', 'slug' => 'amazing-sunset-timelapse', 'description' => 'Beautiful 4K timelapse of sunset over the ocean.', 'video_url' => 'https://www.w3schools.com/html/mov_bbb.mp4', 'thumbnail_url' => 'https://picsum.photos/seed/sunset/320/180', 'duration' => '2:35', 'category_id' => 1],
-            ['title' => 'Top 10 Gaming Moments', 'slug' => 'top-10-gaming-moments', 'description' => 'The most epic gaming moments of 2024.', 'video_url' => 'https://www.w3schools.com/html/mov_bbb.mp4', 'thumbnail_url' => 'https://picsum.photos/seed/gaming/320/180', 'duration' => '8:12', 'category_id' => 2],
-            ['title' => 'Learn Laravel in 1 Hour', 'slug' => 'learn-laravel-in-1-hour', 'description' => 'Complete beginner tutorial for Laravel PHP framework.', 'video_url' => 'https://www.w3schools.com/html/mov_bbb.mp4', 'thumbnail_url' => 'https://picsum.photos/seed/laravel/320/180', 'duration' => '60:00', 'category_id' => 3],
-            ['title' => 'Best Goals of the Season', 'slug' => 'best-goals-of-the-season', 'description' => 'Incredible goals from around the world.', 'video_url' => 'https://www.w3schools.com/html/mov_bbb.mp4', 'thumbnail_url' => 'https://picsum.photos/seed/sports/320/180', 'duration' => '5:45', 'category_id' => 4],
-            ['title' => 'Funny Cat Compilation', 'slug' => 'funny-cat-compilation', 'description' => 'The funniest cats on the internet.', 'video_url' => 'https://www.w3schools.com/html/mov_bbb.mp4', 'thumbnail_url' => 'https://picsum.photos/seed/cats/320/180', 'duration' => '3:20', 'category_id' => 5],
-            ['title' => 'iPhone 20 Review', 'slug' => 'iphone-20-review', 'description' => 'In-depth review of the latest iPhone.', 'video_url' => 'https://www.w3schools.com/html/mov_bbb.mp4', 'thumbnail_url' => 'https://picsum.photos/seed/iphone/320/180', 'duration' => '12:30', 'category_id' => 6],
-            ['title' => 'Piano Relaxation Music', 'slug' => 'piano-relaxation-music', 'description' => 'Calm piano music for relaxation.', 'video_url' => 'https://www.w3schools.com/html/mov_bbb.mp4', 'thumbnail_url' => 'https://picsum.photos/seed/piano/320/180', 'duration' => '30:00', 'category_id' => 1],
-            ['title' => 'Minecraft Speedrun World Record', 'slug' => 'minecraft-speedrun', 'description' => 'Incredible speedrun of Minecraft.', 'video_url' => 'https://www.w3schools.com/html/mov_bbb.mp4', 'thumbnail_url' => 'https://picsum.photos/seed/minecraft/320/180', 'duration' => '15:22', 'category_id' => 2],
-            ['title' => 'Python for Beginners', 'slug' => 'python-for-beginners', 'description' => 'Start your coding journey with Python.', 'video_url' => 'https://www.w3schools.com/html/mov_bbb.mp4', 'thumbnail_url' => 'https://picsum.photos/seed/python/320/180', 'duration' => '45:00', 'category_id' => 3],
-            ['title' => 'Basketball Highlights 2024', 'slug' => 'basketball-highlights-2024', 'description' => 'Best NBA plays of the year.', 'video_url' => 'https://www.w3schools.com/html/mov_bbb.mp4', 'thumbnail_url' => 'https://picsum.photos/seed/nba/320/180', 'duration' => '7:15', 'category_id' => 4],
-            ['title' => 'Movie Trailer: Adventure Awaits', 'slug' => 'movie-trailer-adventure-awaits', 'description' => 'Coming soon to theaters.', 'video_url' => 'https://www.w3schools.com/html/mov_bbb.mp4', 'thumbnail_url' => 'https://picsum.photos/seed/movie/320/180', 'duration' => '2:10', 'category_id' => 5],
-            ['title' => 'AI Explained Simply', 'slug' => 'ai-explained-simply', 'description' => 'Understanding artificial intelligence.', 'video_url' => 'https://www.w3schools.com/html/mov_bbb.mp4', 'thumbnail_url' => 'https://picsum.photos/seed/ai/320/180', 'duration' => '10:00', 'category_id' => 6],
+        $titles = [
+            'Music' => [
+                'Summer Vibes 2024', 'Lo-Fi Beats to Relax', 'Jazz Night Live Session',
+                'Classical Piano Masterpieces', 'Electronic Dance Mix', 'Acoustic Guitar Covers',
+                'Hip Hop Top Hits', 'Indie Rock Playlist',
+            ],
+            'Gaming' => [
+                'Elden Ring Boss Rush', 'Valorant Clutch Moments', 'Zelda Tears of Kingdom Review',
+                'Cyberpunk 2077 Gameplay', 'Fortnite Victory Royale', 'Minecraft Build Challenge',
+                'Call of Duty Warzone', 'Among Us Funny Moments',
+            ],
+            'Education' => [
+                'Calculus Made Easy', 'World History Timeline', 'How Engines Work',
+                'JavaScript Crash Course', 'Photoshop for Beginners', 'Machine Learning Basics',
+                'Learn Spanish in 30 Days', 'Physics Explained Simply',
+            ],
+            'Sports' => [
+                'Soccer Skills Tutorial', 'NBA Top 10 Plays', 'F1 Monaco Grand Prix',
+                'Boxing Knockouts Compilation', 'Tennis Grand Slam Finals', 'MMA Highlights',
+                'Skateboarding Tricks', 'Marathon Training Tips',
+            ],
+                'Entertainment' => [
+                'Viral TikTok Compilation', 'Stand Up Comedy Special', 'Movie Bloopers 2024',
+                'Magic Tricks Revealed', 'Travel Vlog Japan', 'Cooking Masterclass',
+                'DIY Home Projects', 'Reaction Video Compilation',
+            ],
+            'Technology' => [
+                'Tesla Cybertruck Review', 'Building a PC from Scratch', 'AI Art Generation',
+                'Quantum Computing Explained', 'Best Smartphones 2024', 'VR Headset Comparison',
+                'Web Development Trends', 'Cybersecurity Tips',
+            ],
         ];
+
+        $catMap = Category::pluck('id', 'name');
+
+        $videoData = [];
+        $idx = 0;
+        foreach ($titles as $catName => $catTitles) {
+            $catId = $catMap[$catName];
+            foreach ($catTitles as $title) {
+                $idx++;
+                $slug = str($title)->slug() . '-' . $idx;
+                $videoData[] = [
+                    'category_id' => $catId,
+                    'title' => $title,
+                    'slug' => $slug,
+                    'description' => "Check out this amazing video: $title. High quality content you'll love.",
+                    'video_url' => 'https://www.w3schools.com/html/mov_bbb.mp4',
+                    'thumbnail_url' => "https://picsum.photos/seed/$slug/320/180",
+                    'duration' => rand(1, 15) . ':' . str_pad(rand(0, 59), 2, '0', STR_PAD_LEFT),
+                    'views' => rand(100, 99999),
+                    'created_at' => now()->subDays(rand(0, 60)),
+                ];
+            }
+        }
 
         foreach ($videoData as $data) {
             Video::create($data);
