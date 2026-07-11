@@ -76,6 +76,17 @@
         .page-title small { font-size: 16px; font-weight: 400; color: #666; }
         .empty-state { text-align: center; padding: 60px 20px; color: #555; }
         .empty-state p { font-size: 18px; margin-bottom: 8px; }
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 100; align-items: center; justify-content: center; }
+        .modal-overlay.open { display: flex; }
+        .modal-box { background: #111; border: 1px solid #222; border-radius: 12px; padding: 32px; max-width: 420px; width: 90%; text-align: center; }
+        .modal-box h3 { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+        .modal-box p { color: #888; font-size: 14px; margin-bottom: 24px; line-height: 1.5; }
+        .modal-actions { display: flex; gap: 10px; justify-content: center; }
+        .modal-actions button { padding: 10px 24px; border-radius: 6px; font-size: 14px; font-weight: 600; border: none; cursor: pointer; }
+        .modal-actions .btn-cancel { background: #2a2a2a; color: #aaa; }
+        .modal-actions .btn-cancel:hover { background: #3a3a3a; color: #fff; }
+        .modal-actions .btn-confirm { background: #e50914; color: #fff; }
+        .modal-actions .btn-confirm:hover { background: #f6121d; }
     </style>
 </head>
 <body>
@@ -108,10 +119,45 @@
     <footer class="footer">
         &copy; {{ date('Y') }} Uhondo. All rights reserved. Not an adult site.
     </footer>
+
+    <div class="modal-overlay" id="confirmModal">
+        <div class="modal-box">
+            <h3 id="modalTitle">Confirm</h3>
+            <p id="modalMessage">Are you sure?</p>
+            <div class="modal-actions">
+                <button class="btn-cancel" id="modalCancel">Cancel</button>
+                <button class="btn-confirm" id="modalConfirm">Confirm</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         document.getElementById('hamburger').addEventListener('click', function() {
             this.classList.toggle('active');
             document.getElementById('mobileMenu').classList.toggle('open');
+        });
+
+        let modalCallback = null;
+        function showModal(title, message, cb) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalMessage').textContent = message;
+            document.getElementById('confirmModal').classList.add('open');
+            modalCallback = cb;
+        }
+        document.getElementById('modalCancel').addEventListener('click', function() {
+            document.getElementById('confirmModal').classList.remove('open');
+            modalCallback = null;
+        });
+        document.getElementById('modalConfirm').addEventListener('click', function() {
+            document.getElementById('confirmModal').classList.remove('open');
+            if (modalCallback) modalCallback();
+            modalCallback = null;
+        });
+        document.getElementById('confirmModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                this.classList.remove('open');
+                modalCallback = null;
+            }
         });
     </script>
 </body>
