@@ -140,16 +140,22 @@ class AdminController extends Controller
             'title' => 'required|string|max:255',
             'description' => 'nullable|string',
             'category_id' => 'required|exists:categories,id',
-            'video_url' => 'required|url',
-            'thumbnail_url' => 'nullable|url',
+            'video' => 'required|file|mimes:mp4,avi,mov,wmv,flv,mkv,webm|max:512000',
+            'thumbnail' => 'nullable|file|mimes:jpg,jpeg,png,gif,webp|max:10240',
             'duration' => 'nullable|string|max:20',
         ]);
 
         $slug = Str::slug($request->title) . '-' . uniqid();
-        $thumbnail = $request->thumbnail_url;
 
-        if (!$thumbnail) {
-            $thumbnail = $this->extractThumbnail($request->video_url, $slug);
+        $videoPath = $request->file('video')->store('videos', 'public');
+        $videoUrl = asset('storage/' . $videoPath);
+
+        $thumbnail = null;
+        if ($request->hasFile('thumbnail')) {
+            $thumbPath = $request->file('thumbnail')->store('thumbnails', 'public');
+            $thumbnail = asset('storage/' . $thumbPath);
+        } else {
+            $thumbnail = $this->extractThumbnail($videoUrl, $slug);
         }
 
         Video::create([
@@ -158,7 +164,7 @@ class AdminController extends Controller
             'title' => $request->title,
             'slug' => $slug,
             'description' => $request->description,
-            'video_url' => $request->video_url,
+            'video_url' => $videoUrl,
             'thumbnail_url' => $thumbnail,
             'duration' => $request->duration ?? '0:00',
         ]);
@@ -178,17 +184,21 @@ class AdminController extends Controller
             'title' => 'required|string|max:255',
             'description' => 'nullable|string',
             'category_id' => 'required|exists:categories,id',
-            'video_url' => 'required|url',
-            'thumbnail_url' => 'nullable|url',
+            'video' => 'nullable|file|mimes:mp4,avi,mov,wmv,flv,mkv,webm|max:512000',
+            'thumbnail' => 'nullable|file|mimes:jpg,jpeg,png,gif,webp|max:10240',
             'duration' => 'nullable|string|max:20',
         ]);
 
-        $data = $request->only('title', 'description', 'category_id', 'video_url', 'duration');
+        $data = $request->only('title', 'description', 'category_id', 'duration');
 
-        if ($request->filled('thumbnail_url')) {
-            $data['thumbnail_url'] = $request->thumbnail_url;
-        } elseif (!$video->thumbnail_url || $request->video_url !== $video->video_url) {
-            $data['thumbnail_url'] = $this->extractThumbnail($request->video_url, $video->slug);
+        if ($request->hasFile('video')) {
+            $videoPath = $request->file('video')->store('videos', 'public');
+            $data['video_url'] = asset('storage/' . $videoPath);
+        }
+
+        if ($request->hasFile('thumbnail')) {
+            $thumbPath = $request->file('thumbnail')->store('thumbnails', 'public');
+            $data['thumbnail_url'] = asset('storage/' . $thumbPath);
         }
 
         $video->update($data);

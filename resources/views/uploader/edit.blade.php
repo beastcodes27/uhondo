@@ -47,7 +47,7 @@
             @if($errors->any())
                 <div class="error">{{ $errors->first() }}</div>
             @endif
-            <form method="POST">
+            <form method="POST" enctype="multipart/form-data">
                 @csrf
                 <div class="form-group">
                     <label>Title</label>
@@ -66,12 +66,13 @@
                     </select>
                 </div>
                 <div class="form-group">
-                    <label>Video URL</label>
-                    <input type="url" name="video_url" value="{{ $video->video_url }}" required>
+                    <label>Video File (leave empty to keep current)</label>
+                    <input type="file" name="video" accept="video/*">
+                    <div style="font-size: 12px; color: #555; margin-top: 4px;">Current: {{ basename($video->video_url) }}</div>
                 </div>
                 <div class="form-group">
-                    <label>Thumbnail URL</label>
-                    <input type="url" name="thumbnail_url" value="{{ $video->thumbnail_url }}">
+                    <label>Thumbnail (leave empty to keep current)</label>
+                    <input type="file" name="thumbnail" accept="image/*">
                 </div>
                 <div class="form-group">
                     <label>Duration</label>
