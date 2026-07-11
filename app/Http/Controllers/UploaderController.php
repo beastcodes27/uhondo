@@ -59,16 +59,49 @@ class UploaderController extends Controller
             'duration' => 'nullable|string|max:20',
         ]);
 
+        $slug = Str::slug($request->title) . '-' . uniqid();
+        $thumbnail = $request->thumbnail_url;
+
+        if (!$thumbnail) {
+            $thumbnail = $this->extractThumbnail($request->video_url, $slug);
+        }
+
         Video::create([
             'category_id' => $request->category_id,
             'uploaded_by' => Auth::id(),
             'title' => $request->title,
-            'slug' => Str::slug($request->title) . '-' . uniqid(),
+            'slug' => $slug,
             'description' => $request->description,
             'video_url' => $request->video_url,
-            'thumbnail_url' => $request->thumbnail_url,
+            'thumbnail_url' => $thumbnail,
             'duration' => $request->duration ?? '0:00',
         ]);
+
+        return redirect()->route('uploader.dashboard')->with('status', 'Video uploaded successfully.');
+    }
+
+    private function extractThumbnail(string $videoUrl, string $slug): string
+    {
+        $thumbDir = storage_path('app/public/thumbnails');
+        if (!is_dir($thumbDir)) {
+            mkdir($thumbDir, 0755, true);
+        }
+
+        $outputPath = "$thumbDir/$slug.jpg";
+
+        $ffmpeg = exec('which ffmpeg 2>/dev/null', $out, $code);
+
+        if ($code === 0) {
+            $cmd = escapeshellcmd($ffmpeg) . " -ss 5 -i " . escapeshellarg($videoUrl) . " -vframes 1 -q:v 2 " . escapeshellarg($outputPath) . " 2>/dev/null";
+            exec($cmd, $ffmpegOut, $ffmpegCode);
+
+            if ($ffmpegCode === 0 && file_exists($outputPath)) {
+                return asset('storage/thumbnails/' . $slug . '.jpg');
+            }
+        }
+
+        return 'https://picsum.photos/seed/' . $slug . '/320/180';
+    }
 
         return redirect()->route('uploader.dashboard')->with('status', 'Video uploaded successfully.');
     }
@@ -97,7 +130,15 @@ class UploaderController extends Controller
             'duration' => 'nullable|string|max:20',
         ]);
 
-        $video->update($request->only('title', 'description', 'category_id', 'video_url', 'thumbnail_url', 'duration'));
+        $data = $request->only('title', 'description', 'category_id', 'video_url', 'duration');
+
+        if ($request->filled('thumbnail_url')) {
+            $data['thumbnail_url'] = $request->thumbnail_url;
+        } elseif (!$video->thumbnail_url || $request->video_url !== $video->video_url) {
+            $data['thumbnail_url'] = $this->extractThumbnail($request->video_url, $video->slug);
+        }
+
+        $video->update($data);
 
         return redirect()->route('uploader.dashboard')->with('status', 'Video updated.');
     }
