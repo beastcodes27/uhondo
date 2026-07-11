@@ -34,6 +34,17 @@
         .modal-actions .btn-cancel:hover { background: #3a3a3a; color: #fff; }
         .modal-actions .btn-confirm { background: #e50914; color: #fff; }
         .modal-actions .btn-confirm:hover { background: #f6121d; }
+        .table { width: 100%; border-collapse: collapse; margin-top: 24px; }
+        .table th { text-align: left; padding: 12px 16px; font-size: 12px; color: #666; text-transform: uppercase; border-bottom: 1px solid #222; }
+        .table td { padding: 12px 16px; font-size: 14px; border-bottom: 1px solid #1a1a1a; }
+        .table tr:hover td { background: #111; }
+        .btn-sm { padding: 6px 12px; border-radius: 4px; font-size: 12px; border: none; cursor: pointer; text-decoration: none; display: inline-block; }
+        .btn-edit { background: #2a2a2a; color: #fff; }
+        .btn-edit:hover { background: #444; }
+        .btn-danger { background: #e50914; color: #fff; }
+        .btn-danger:hover { background: #f6121d; }
+        .btn-primary { background: #e50914; color: #fff; text-decoration: none; padding: 8px 16px; border-radius: 6px; font-size: 13px; display: inline-block; }
+        .btn-primary:hover { background: #f6121d; }
     </style>
 </head>
 <body>
@@ -55,6 +66,7 @@
         <h1 style="font-size: 28px; font-weight: 800; margin-bottom: 24px;">Dashboard</h1>
         <div class="nav-links">
             <a href="{{ route('admin.dashboard') }}">Dashboard</a>
+            <a href="{{ route('admin.upload') }}">Add Video</a>
             <a href="{{ route('admin.uploaders') }}">Uploaders</a>
             <a href="{{ route('admin.categories') }}">Categories</a>
             <a href="{{ route('admin.password') }}">Change Password</a>
@@ -77,6 +89,41 @@
                 <div class="label">Total Views</div>
             </div>
         </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 32px; margin-bottom: 16px;">
+            <h2 style="font-size: 20px; font-weight: 700;">All Videos</h2>
+            <a href="{{ route('admin.upload') }}" class="btn-primary">+ Add Video</a>
+        </div>
+
+        @if($videos->count() > 0)
+            <table class="table">
+                <thead>
+                    <tr><th>Title</th><th>Category</th><th>Views</th><th>Uploaded</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach($videos as $v)
+                        <tr>
+                            <td>{{ $v->title }}</td>
+                            <td>{{ $v->category->name }}</td>
+                            <td>{{ number_format($v->views) }}</td>
+                            <td>{{ $v->created_at->format('M d, Y') }}</td>
+                            <td style="display: flex; gap: 6px;">
+                                <a href="{{ route('admin.videos.edit', $v) }}" class="btn-sm btn-edit">Edit</a>
+                                <button class="btn-sm btn-danger" onclick="showModal('Delete Video', 'Delete {{ $v->title }}?', function() { document.getElementById('av-{{ $v->id }}').submit(); })">Delete</button>
+                                <form method="POST" id="av-{{ $v->id }}" action="{{ route('admin.videos.destroy', $v) }}" style="display:none">
+                                    @csrf @method('DELETE')
+                                </form>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+            <div style="display: flex; justify-content: center; gap: 4px; margin-top: 20px;">
+                {{ $videos->links() }}
+            </div>
+        @else
+            <div style="text-align: center; padding: 40px; color: #555;">No videos yet.</div>
+        @endif
     </main>
 
     <div class="modal-overlay" id="confirmModal">

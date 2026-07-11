@@ -27,6 +27,12 @@ Route::prefix('acer')->name('admin.')->group(function () {
         Route::get('/categories', [AdminController::class, 'categories'])->name('categories');
         Route::post('/categories', [AdminController::class, 'createCategory'])->name('categories.store');
         Route::delete('/categories/{category}', [AdminController::class, 'deleteCategory'])->name('categories.destroy');
+
+        Route::get('/upload', [AdminController::class, 'uploadForm'])->name('upload');
+        Route::post('/upload', [AdminController::class, 'upload']);
+        Route::get('/videos/{video}/edit', [AdminController::class, 'editVideo'])->name('videos.edit');
+        Route::post('/videos/{video}', [AdminController::class, 'updateVideo'])->name('videos.update');
+        Route::delete('/videos/{video}', [AdminController::class, 'deleteVideo'])->name('videos.destroy');
     });
 });
 
