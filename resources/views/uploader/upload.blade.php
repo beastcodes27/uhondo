@@ -28,6 +28,10 @@
         .error { color: #e50914; font-size: 13px; margin-bottom: 12px; }
         .back { display: block; margin-top: 16px; color: #555; text-align: center; font-size: 13px; text-decoration: none; }
         .back:hover { color: #888; }
+        .progress-wrap { display: none; margin-top: 16px; }
+        .progress-track { background: #1a1a1a; height: 10px; border-radius: 6px; overflow: hidden; }
+        .progress-bar { height: 100%; width: 0%; background: #e50914; transition: width 0.2s ease; }
+        .progress-text { font-size: 12px; color: #888; margin-top: 6px; text-align: center; }
     </style>
 </head>
 <body>
@@ -80,8 +84,63 @@
                 </div>
                 <button type="submit" class="btn">Upload</button>
             </form>
+            <div class="progress-wrap" id="progress-wrap">
+                <div class="progress-track"><div class="progress-bar" id="progress-bar"></div></div>
+                <div class="progress-text" id="progress-text">0%</div>
+            </div>
             <a href="{{ route('uploader.dashboard') }}" class="back">&larr; Back to dashboard</a>
         </div>
     </main>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var form = document.querySelector('form[enctype="multipart/form-data"]');
+            if (!form) return;
+            var wrap = document.getElementById('progress-wrap');
+            var bar = document.getElementById('progress-bar');
+            var txt = document.getElementById('progress-text');
+            var btn = form.querySelector('.btn');
+
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                var xhr = new XMLHttpRequest();
+                xhr.open('POST', form.action, true);
+                xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+
+                wrap.style.display = 'block';
+                btn.disabled = true;
+                btn.textContent = 'Uploading...';
+
+                xhr.upload.addEventListener('progress', function (evt) {
+                    if (evt.lengthComputable) {
+                        var pct = Math.round((evt.loaded / evt.total) * 100);
+                        bar.style.width = pct + '%';
+                        txt.textContent = pct + '%';
+                    }
+                });
+
+                xhr.onload = function () {
+                    if (xhr.status === 200) {
+                        if (xhr.responseURL && xhr.responseURL.indexOf('dashboard') !== -1) {
+                            window.location.href = xhr.responseURL;
+                        } else {
+                            window.location.reload();
+                        }
+                    } else {
+                        txt.textContent = 'Upload failed. Please try again.';
+                        btn.disabled = false;
+                        btn.textContent = 'Upload';
+                    }
+                };
+
+                xhr.onerror = function () {
+                    txt.textContent = 'Network error. Please try again.';
+                    btn.disabled = false;
+                    btn.textContent = 'Upload';
+                };
+
+                xhr.send(new FormData(form));
+            });
+        });
+    </script>
 </body>
 </html>
