@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Category;
+use App\Models\User;
 use App\Models\Video;
 use Illuminate\Database\Seeder;
 
@@ -10,6 +11,15 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        User::firstOrCreate(
+            ['email' => 'chamanzi@gmail.com'],
+            [
+                'name' => 'acer',
+                'password' => bcrypt('Tanzania2000'),
+                'is_admin' => true,
+            ]
+        );
+
         $categories = [
             ['name' => 'Music', 'slug' => 'music'],
             ['name' => 'Gaming', 'slug' => 'gaming'],
